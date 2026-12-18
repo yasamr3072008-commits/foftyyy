@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For You 💌</title>
+
+  <!-- وسوم المعاينة لما تبعت الرابط على إنستغرام أو واتساب -->
+  <meta property="og:title" content="Open me! 💌" />
+  <meta property="og:description" content="A little interactive letter made just for you." />
+  <meta property="og:image" content="cover.jpg" />
+
+  <!-- خطوط أنيقة من Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-mauve: #8f6b7d;
+      --bg-dark: #6e4e5f;
+      --cream: #f8f1e7;
+      --paper: #fffaf3;
+      --wax-red: #9e2a2b;
+      --text-dark: #4a353f;
+      --accent: #b58398;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at top, #a27f91 0%, var(--bg-mauve) 45%, var(--bg-dark) 100%);
+      color: var(--cream);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ========= شاشة الظرف الأولى ========= */
+    #envelope-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle, #9e7a8c 0%, var(--bg-dark) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+      padding: 20px;
+    }
+
+    #envelope-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: 300px;
+      height: 200px;
+      background: var(--cream);
+      border-radius: 6px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+      transition: transform 0.35s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .envelope-wrapper:hover {
+      transform: translateY(-6px) scale(1.02);
+    }
+
+    /* مثلث الغطاء العلوي للظرف */
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 150px solid transparent;
+      border-right: 150px solid transparent;
+      border-top: 110px solid #efe3d2;
+      transform-origin: top;
+      transition: transform 0.6s ease;
+      z-index: 3;
+    }
+
+    .envelope-wrapper.open .envelope-flap {
+      transform: rotateX(180deg);
+    }
+
+    /* ختم الشمع الأحمر */
+    .wax-seal {
+      position: relative;
+      z-index: 4;
+      width: 58px;
+      height: 58px;
+      background: radial-gradient(circle at 30% 30%, #c43c3d, var(--wax-red));
+      border-radius: 50%;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 2px 6px rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Great Vibes', cursive;
+      font-size: 24px;
+      color: #f8e5d0;
+      margin-top: 12px;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    .envelope-wrapper.open .wax-seal {
+      transform: scale(0.7);
+      opacity: 0;
+    }
+
+    .open-label {
+      margin-top: 22px;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 26px;
+      letter-spacing: 1px;
+      color: var(--cream);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.7; transform: translateY(0); }
+      50% { opacity: 1; transform: translateY(-4px); }
+    }
+
+    /* ========= المحتوى الرئيسي ========= */
+    .page-container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 50px 20px 80px;
+      text-align: center;
+      position: relative;
+    }
+
+    /* الهيدر */
+    .script-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(46px, 9vw, 72px);
+      color: var(--cream);
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.2);
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      opacity: 0.9;
+      margin-bottom: 35px;
+    }
+
+    /* صور البولارويد المائلة فوق */
+    .hero-polaroids {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+    }
+
+    .polaroid {
+      background: #fff;
+      padding: 10px 10px 28px;
+      border-radius: 3px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+      width: 220px;
+      transition: transform 0.35s ease;
+    }
+
+    .polaroid img {
+      width: 100%;
+      height: 230px;
+      object-fit: cover;
+      display: block;
+      border-radius: 2px;
+    }
+
+    .polaroid span {
+      display: block;
+      margin-top: 10px;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 18px;
+      color: var(--text-dark);
+    }
+
+    .tilt-left { transform: rotate(-5deg); }
+    .tilt-right { transform: rotate(5deg); }
+    .polaroid:hover { transform: rotate(0deg) scale(1.04); z-index: 2; }
+
+    /* الأزرار */
+    .btn {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 12px 32px;
+      border-radius: 999px;
+      border: 1.5px solid var(--cream);
+      background: rgba(248, 241, 231, 0.14);
+      color: var(--cream);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(4px);
+    }
+
+    .btn:hover {
+      background: var(--cream);
+      color: var(--text-dark);
+      transform: translateY(-2px);
+    }
+
+    /* الأقسام */
+    section {
+      margin-top: 70px;
+    }
+
+    .section-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 32px;
+      letter-spacing: 2px;
+      margin-bottom: 20px;
+      color: var(--cream);
+    }
+
+    /* قسم الفيديو */
+    .video-card {
+      background: rgba(255, 250, 243, 0.12);
+      padding: 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(248, 241, 231, 0.35);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.25);
+    }
+
+    .video-card video {
+      width: 100%;
+      max-height: 460px;
+      border-radius: 10px;
+      display: block;
+      background: #000;
+    }
+
+    /* كارت الرسالة بإطار مزخرف */
+    .letter-card {
+      background: var(--paper);
+      color: var(--text-dark);
+      padding: 40px 30px;
+      border-radius: 10px;
+      position: relative;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+      border: 3px dashed #d6c3b3;
+      outline: 8px solid var(--paper);
+      margin: 0 8px;
+      text-align: left;
+    }
+
+    .letter-card h3 {
+      font-family: 'Great Vibes', cursive;
+      font-size: 38px;
+      color: var(--bg-dark);
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .letter-card p {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 21px;
+      line-height: 1.85;
+      margin-bottom: 14px;
+    }
+
+    .letter-sign {
+      text-align: right;
+      font-family: 'Great Vibes', cursive;
+      font-size: 32px;
+      color: var(--bg-dark);
+      margin-top: 20px;
+    }
+
+    /* معرض الصور */
+    .gallery-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .gallery-grid .polaroid {
+      width: 195px;
+    }
+
+    .gallery-grid .polaroid img {
+      height: 200px;
+    }
+
+    /* الفوتر */
+    footer {
+      margin-top: 60px;
+      padding-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. شاشة الظرف المغلق -->
+  <div id="envelope-overlay">
+    <div class="envelope-wrapper" id="envelope" onclick="openEnvelope()">
+      <div class="envelope-flap"></div>
+      <div class="wax-seal">♥</div>
+    </div>
+    <div class="open-label">open me!</div>
+  </div>
+
+  <!-- 2. الصفحة الرئيسية -->
+  <main class="page-container">
+
+    <!-- الهيدر -->
+    <header id="top">
+      <h1 class="script-title">Happy Birthday, Love</h1>
+      <p class="subtitle">A little letter made just for you</p>
+
+      <div class="hero-polaroids">
+        <div class="polaroid tilt-left">
+          <!-- غيّر مسار الصورة الأولى -->
+          <img src="photo1.jpg" alt="Memory 1" />
+          <span>My favorite smile</span>
+        </div>
+        <div class="polaroid tilt-right">
+          <!-- غيّر مسار الصورة الثانية -->
+          <img src="photo2.jpg" alt="Memory 2" />
+          <span>Best moments</span>
+        </div>
+      </div>
+
+      <a href="#letter" class="btn">I LOVE U</a>
+    </header>
+
+    <!-- قسم الفيديو -->
+    <section id="video">
+      <h2 class="section-heading">Us :</h2>
+      <div class="video-card">
+        <!-- غيّر مسار الفيديو -->
+        <video controls playsinline poster="photo1.jpg">
+          <source src="us.mp4" type="video/mp4" />
+          متصفحك لا يدعم تشغيل الفيديو.
+        </video>
+      </div>
+    </section>
+
+    <!-- كارت الرسالة -->
+    <section id="letter">
+      <div class="letter-card">
+        <h3>My Dearest,</h3>
+        <p>
+          اكتب هنا رسالتك... مثلاً: وجودك في حياتي بيخلي كل يوم أحلى وأهدى.
+          شكراً على كل ضحكة، وكل لحظة، وكل ذكرى حلوة بينا.
+        </p>
+        <p>
+          أتمنالك أيام دايماً مليانة فرح وراحة بال، وإننا نكمل نجمع ذكريات أجمل مع بعض.
+        </p>
+        <div class="letter-sign">Always yours ♥</div>
+      </div>
+    </section>
+
+    <!-- معرض الصور -->
+    <section id="gallery">
+      <h2 class="section-heading">MY FAV PICS OF YOU</h2>
+      <div class="gallery-grid">
+        <div class="polaroid tilt-left">
+          <img src="pic1.jpg" alt="Fav 1" />
+          <span>#1</span>
+        </div>
+        <div class="polaroid tilt-right">
+          <img src="pic2.jpg" alt="Fav 2" />
+          <span>#2</span>
+        </div>
+        <div class="polaroid tilt-left">
+          <img src="pic3.jpg" alt="Fav 3" />
+          <span>#3</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- زر العودة للأعلى -->
+    <footer>
+      <button class="btn" onclick="readAgain()">READ IT AGAIN</button>
+    </footer>
+
+  </main>
+
+  <script>
+    function openEnvelope() {
+      const env = document.getElementById('envelope');
+      const overlay = document.getElementById('envelope-overlay');
+      env.classList.add('open');
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+      }, 650);
+    }
+
+    function readAgain() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(() => {
+        const env = document.getElementById('envelope');
+        const overlay = document.getElementById('envelope-overlay');
+        env.classList.remove('open');
+        overlay.classList.remove('hidden');
+      }, 600);
+    }
+  </script>
+</body>
+</html>
